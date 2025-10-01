@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -46,6 +47,11 @@ INSTALLED_APPS = [
     "payments",
     "shipping",
     "marketing",
+    "rest_framework",
+    "rest_framework_simplejwt",
+    "drf_yasg",
+    "corsheaders",
+    "django_filters",
 ]
 
 MIDDLEWARE = [
@@ -56,9 +62,10 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
 ]
 
-ROOT_URLCONF = "coco_luxe.urls"
+ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
     {
@@ -75,18 +82,33 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "coco_luxe.wsgi.application"
+WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
+print("Postgres DB: ", os.environ.get('DB_NAME'))
+print("Postgres User: ", os.environ.get('DB_USER'))
+print("Postgres Password: ", os.environ.get('DB_PASSWORD'))
+print("DB Host: ", os.environ.get('DB_HOST'))
+print("DB Port: ", os.environ.get('DB_PORT'))
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('POSTGRES_DB', 'coco_luxe'),
+        'USER': os.environ.get('POSTGRES_USER', 'postgres'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'postgres'),
+        'HOST': os.environ.get('DB_HOST', 'db'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
 
 
 # Password validation
@@ -129,3 +151,54 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# MinIO Configuration
+MINIO_STORAGE = {
+    "ENDPOINT_URL": os.getenv('AWS_S3_ENDPOINT_URL', 'http://minio:9000'),
+    "ACCESS_KEY": os.getenv('AWS_ACCESS_KEY_ID', 'minioadmin'),
+    "SECRET_KEY": os.getenv('AWS_SECRET_ACCESS_KEY', 'minioadmin'),
+    "BUCKET_NAME": os.getenv('AWS_STORAGE_BUCKET_NAME', 'product-media'),
+    "REGION_NAME": os.getenv('AWS_S3_REGION_NAME', 'us-east-1'),
+    "USE_SSL": os.getenv('AWS_S3_USE_SSL', 'False').lower() == 'true',
+    "PUBLIC": True,  # Use public URLs for direct access
+    "PUBLIC_BASE_URL": os.getenv('AWS_S3_ENDPOINT_URL', 'http://minio:9000'),
+}
+
+# Django Storage Settings
+DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+AWS_ACCESS_KEY_ID = MINIO_STORAGE["ACCESS_KEY"]
+AWS_SECRET_ACCESS_KEY = MINIO_STORAGE["SECRET_KEY"]
+AWS_STORAGE_BUCKET_NAME = MINIO_STORAGE["BUCKET_NAME"]
+AWS_S3_ENDPOINT_URL = MINIO_STORAGE["ENDPOINT_URL"]
+AWS_S3_USE_SSL = MINIO_STORAGE["USE_SSL"]
+AWS_S3_FILE_OVERWRITE = False
+AWS_DEFAULT_ACL = 'public-read' if MINIO_STORAGE["PUBLIC"] else None
+AWS_QUERYSTRING_AUTH = not MINIO_STORAGE["PUBLIC"]
+
+
+
+
+
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+    ),
+}
+
+# JWT tweaks (optional)
+from datetime import timedelta
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+CORS_ALLOW_ALL_ORIGINS = True  # tighten later for prod
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

@@ -1,0 +1,401 @@
+{
+  "info": {
+    "name": "COCO-LUXE E-commerce API",
+    "description": "API collection for COCO-LUXE E-commerce platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/categories/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "categories", ""]
+            },
+            "description": "Get all product categories"
+          }
+        },
+        {
+          "name": "Create Category (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"New Category\",\n    \"description\": \"Category description\",\n    \"slug\": \"new-category\",\n    \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/categories/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "categories", ""]
+            },
+            "description": "Create a new product category (Admin only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "products", ""],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search in name, sku, brand, description"
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "description": "Filter by category slug"
+                },
+                {
+                  "key": "min_price",
+                  "value": "",
+                  "description": "Minimum price"
+                },
+                {
+                  "key": "max_price",
+                  "value": "",
+                  "description": "Maximum price"
+                },
+                {
+                  "key": "in_stock",
+                  "value": "true",
+                  "description": "Show only in-stock items"
+                },
+                {
+                  "key": "ordering",
+                  "value": "-created_at",
+                  "description": "Order by field (- for desc)"
+                }
+              ]
+            },
+            "description": "List all products with optional filtering"
+          }
+        },
+        {
+          "name": "Create Product (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Premium Coir Mat\",\n    \"description\": \"High-quality coir doormat\",\n    \"category\": 1,\n    \"brand\": \"CocoLuxe\",\n    \"sku\": \"COIR-001\",\n    \"price\": \"24.99\",\n    \"currency\": \"INR\",\n    \"stock\": 100,\n    \"is_active\": true,\n    \"base64_images\": [\n        \"data:image/jpeg;base64,\\n    ],\n    \"variants\": [\n        {\n            \"sku\": \"COIR-001-RED\",\n            \"attributes\": {\"color\": \"Red\", \"size\": \"Medium\"},\n            \"price\": 24.99,\n            \"stock\": 50,\n            \"is_active\": true\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/products/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "products", ""]
+            },
+            "description": "Create a new product with variants and images (Admin only)"
+          }
+        },
+        {
+          "name": "Get Product Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products/premium-coir-mat/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "products", "premium-coir-mat", ""],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "premium-coir-mat"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific product"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Images",
+      "item": [
+        {
+          "name": "Add Product Image (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"base64_image\": \"data:image/jpeg;base64,\\n    \"alt_text\": \"Front view of the mat\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/products/premium-coir-mat/images/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "products", "premium-coir-mat", "images", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                }
+              ]
+            },
+            "description": "Add an image to a product (Admin only)"
+          }
+        },
+        {
+          "name": "Remove Product Image (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/products/premium-coir-mat/images/1/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "products", "premium-coir-mat", "images", "1", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                },
+                {
+                  "key": "image_id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Remove an image from a product (Admin only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Variants",
+      "item": [
+        {
+          "name": "List Product Variants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products/premium-coir-mat/variants/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "products", "premium-coir-mat", "variants", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                }
+              ]
+            },
+            "description": "List all variants for a product"
+          }
+        },
+        {
+          "name": "Create Product Variant (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sku\": \"COIR-001-BLUE\",\n    \"attributes\": {\n        \"color\": \"Blue\",\n        \"size\": \"Large\"\n    },\n    \"price\": 29.99,\n    \"stock\": 75,\n    \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/products/premium-coir-mat/variants/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "products", "premium-coir-mat", "variants", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                }
+              ]
+            },
+            "description": "Create a new variant for a product (Admin only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "List Product Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products/premium-coir-mat/reviews/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "products", "premium-coir-mat", "reviews", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                }
+              ]
+            },
+            "description": "List all reviews for a product"
+          }
+        },
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{user_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"rating\": 5,\n    \"title\": \"Amazing Product!\",\n    \"comment\": \"This product exceeded my expectations.\",\n    \"base64_image\": \"data:image/jpeg;base64,\\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/products/premium-coir-mat/reviews/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "products", "premium-coir-mat", "reviews", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                }
+              ]
+            },
+            "description": "Create a new review for a product (Authenticated users only)"
+          }
+        },
+        {
+          "name": "List Pending Reviews (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/reviews/pending/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "reviews", "pending", ""]
+            },
+            "description": "List all pending reviews that need approval (Admin only)"
+          }
+        },
+        {
+          "name": "Approve Review (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/catalog/admin/products/premium-coir-mat/reviews/1/approve/",
+              "host": ["{{base_url}}"],
+              "path": ["catalog", "admin", "products", "premium-coir-mat", "reviews", "1", "approve", ""],
+              "variable": [
+                {
+                  "key": "product_slug",
+                  "value": "premium-coir-mat"
+                },
+                {
+                  "key": "review_id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Approve a pending review (Admin only)"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string",
+      "description": "Base URL for the API"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string",
+      "description": "Admin authentication token"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string",
+      "description": "Regular user authentication token"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{admin_token}}",
+        "type": "string"
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from core.models import TimeStampedModel
 
 class Cart(TimeStampedModel):
@@ -20,10 +21,21 @@ class CartItem(TimeStampedModel):
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
     line_total = models.DecimalField(max_digits=12, decimal_places=2)
 
+    def clean(self):
+        super().clean()
+        if self.variant and self.variant.product_id != self.product_id:
+            raise ValidationError({
+                'variant': 'Variant must belong to the selected product.'
+            })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     class Meta:
         constraints = [
-            models.CheckConstraint(
-                check=(models.Q(variant__isnull=True) | models.Q(variant__product=models.F('product'))),
-                name='cartitem_variant_belongs_to_product',
+            models.UniqueConstraint(
+                fields=['cart', 'product', 'variant'],
+                name='unique_cart_item'
             )
         ]
